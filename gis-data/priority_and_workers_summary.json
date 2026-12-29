@@ -1,0 +1,306 @@
+{
+  "working_population_pca_2011": {
+    "source": "Census of India 2011 — Primary Census Abstract (PCA), State 33 (Tamil Nadu), District 628 (Tirunelveli)",
+    "data_limitation": "District-level PCA is PRE-2019 undivided Tirunelveli (3,077,233 people, 6,693 km2, includes Tenkasi). Village-level worker/occupation breakdown is NOT included in the SOI boundary GeoJSON; no village-level worker counts are fabricated.",
+    "segments": [
+      {
+        "segment": "Total",
+        "area_km2_pre2019": 6693.0,
+        "total_population": 3077233,
+        "total_workers": 1436454,
+        "work_participation_pct": 46.68,
+        "main_workers": 1271407,
+        "marginal_workers": 165047,
+        "non_workers": 1640779,
+        "cultivators": 115715,
+        "cultivators_pct_of_workers": 8.06,
+        "agricultural_labourers": 379763,
+        "agri_labourers_pct_of_workers": 26.44,
+        "household_industry": 239664,
+        "hh_industry_pct_of_workers": 16.68,
+        "other_workers": 701312,
+        "other_workers_pct_of_workers": 48.82
+      },
+      {
+        "segment": "Rural",
+        "area_km2_pre2019": 5635.87,
+        "total_population": 1557004,
+        "total_workers": 793130,
+        "work_participation_pct": 50.94,
+        "main_workers": 688776,
+        "marginal_workers": 104354,
+        "non_workers": 763874,
+        "cultivators": 93323,
+        "cultivators_pct_of_workers": 11.77,
+        "agricultural_labourers": 284791,
+        "agri_labourers_pct_of_workers": 35.91,
+        "household_industry": 138433,
+        "hh_industry_pct_of_workers": 17.45,
+        "other_workers": 276583,
+        "other_workers_pct_of_workers": 34.87
+      },
+      {
+        "segment": "Urban",
+        "area_km2_pre2019": 1057.13,
+        "total_population": 1520229,
+        "total_workers": 643324,
+        "work_participation_pct": 42.32,
+        "main_workers": 582631,
+        "marginal_workers": 60693,
+        "non_workers": 876905,
+        "cultivators": 22392,
+        "cultivators_pct_of_workers": 3.48,
+        "agricultural_labourers": 94972,
+        "agri_labourers_pct_of_workers": 14.76,
+        "household_industry": 101231,
+        "hh_industry_pct_of_workers": 15.74,
+        "other_workers": 424729,
+        "other_workers_pct_of_workers": 66.02
+      }
+    ]
+  },
+  "priority_scoring": {
+    "method": "Equal-weight min-max normalization (33.3% each): log1p(pop_density), network_hosp_km, village_to_road_km",
+    "data_quality_notes": [
+      "Tirunelveli M Corp is split across two SOI polygons: one with pop=473,637 & 23 hospitals, and one (Palayamkottai side) with pop=0 & 85 hospitals.",
+      "Large town polygons such as Vadakkuvalliyur Tp (42.9 km2, 11 hospitals inside) can show high snap/road distance because the representative point falls away from an OSM main road."
+    ],
+    "score_range": "0 to 100 (higher = more urgent gap)",
+    "thresholds": {
+      "low_lt": 27.98,
+      "medium_range": [
+        27.98,
+        35.67
+      ],
+      "high_gte": 35.67
+    },
+    "units_scored": 275,
+    "units_excluded_zero_pop": 18,
+    "breakdown": [
+      {
+        "level": "High Priority",
+        "units": 92,
+        "population": 837932,
+        "population_pct": 49.51,
+        "area_km2": 1130.87,
+        "avg_road_dist_km": 8.67,
+        "avg_score": 43.51
+      },
+      {
+        "level": "Medium Priority",
+        "units": 91,
+        "population": 337005,
+        "population_pct": 19.91,
+        "area_km2": 818.74,
+        "avg_road_dist_km": 5.21,
+        "avg_score": 31.88
+      },
+      {
+        "level": "Low Priority",
+        "units": 92,
+        "population": 517359,
+        "population_pct": 30.57,
+        "area_km2": 990.39,
+        "avg_road_dist_km": 3.39,
+        "avg_score": 24.38
+      }
+    ],
+    "top_15_high_priority": [
+      {
+        "village": "Deivanayagaperi",
+        "subdistric": "Nanguneri",
+        "total_urban_rural": "Rural",
+        "pop": 831,
+        "pop_density": 1975.3,
+        "nearest_hosp_km": 5.489,
+        "network_hosp_km": 13.69,
+        "village_to_road_km": 2.789,
+        "priority_score": 84.03,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Government Hospital, Nanguneri"
+      },
+      {
+        "village": "Uganthanpatti",
+        "subdistric": "Tirunelveli",
+        "total_urban_rural": "Rural",
+        "pop": 1099,
+        "pop_density": 271.3,
+        "nearest_hosp_km": 5.243,
+        "network_hosp_km": 15.112,
+        "village_to_road_km": 2.526,
+        "priority_score": 74.05,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Akbar Hospital"
+      },
+      {
+        "village": "Pudur",
+        "subdistric": "Tirunelveli",
+        "total_urban_rural": "Rural",
+        "pop": 1328,
+        "pop_density": 76.8,
+        "nearest_hosp_km": 7.25,
+        "network_hosp_km": 16.146,
+        "village_to_road_km": 2.545,
+        "priority_score": 70.23,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Akbar Hospital"
+      },
+      {
+        "village": "Vadakkuvalliyur Tp",
+        "subdistric": "Radhapuram",
+        "total_urban_rural": "Urban",
+        "pop": 29417,
+        "pop_density": 685.5,
+        "nearest_hosp_km": 1.376,
+        "network_hosp_km": 11.714,
+        "village_to_road_km": 2.221,
+        "priority_score": 68.13,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Jose Hemalatha Hospital"
+      },
+      {
+        "village": "Vagaikulam",
+        "subdistric": "Palayamkottai",
+        "total_urban_rural": "Rural",
+        "pop": 364,
+        "pop_density": 108.5,
+        "nearest_hosp_km": 5.61,
+        "network_hosp_km": 8.66,
+        "village_to_road_km": 2.366,
+        "priority_score": 54.82,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Gokul Hospital"
+      },
+      {
+        "village": "Velankulam",
+        "subdistric": "Palayamkottai",
+        "total_urban_rural": "Rural",
+        "pop": 285,
+        "pop_density": 165.4,
+        "nearest_hosp_km": 5.221,
+        "network_hosp_km": 7.122,
+        "village_to_road_km": 2.361,
+        "priority_score": 53.74,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Gokul Hospital"
+      },
+      {
+        "village": "Unnankulam",
+        "subdistric": "Nanguneri",
+        "total_urban_rural": "Rural",
+        "pop": 2300,
+        "pop_density": 129.6,
+        "nearest_hosp_km": 5.399,
+        "network_hosp_km": 9.765,
+        "village_to_road_km": 1.992,
+        "priority_score": 53.41,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Government Hospital, Nanguneri"
+      },
+      {
+        "village": "Adaichchani",
+        "subdistric": "Ambasamudram",
+        "total_urban_rural": "Rural",
+        "pop": 3073,
+        "pop_density": 461.6,
+        "nearest_hosp_km": 3.105,
+        "network_hosp_km": 10.199,
+        "village_to_road_km": 1.405,
+        "priority_score": 53.41,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Ayya Kovil"
+      },
+      {
+        "village": "Malaiyankulam",
+        "subdistric": "Ambasamudram",
+        "total_urban_rural": "Rural",
+        "pop": 1619,
+        "pop_density": 192.6,
+        "nearest_hosp_km": 6.27,
+        "network_hosp_km": 8.072,
+        "village_to_road_km": 2.111,
+        "priority_score": 53.38,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Kanna Hospital"
+      },
+      {
+        "village": "Thirukarungudi Tp",
+        "subdistric": "Nanguneri",
+        "total_urban_rural": "Urban",
+        "pop": 9342,
+        "pop_density": 728.6,
+        "nearest_hosp_km": 5.387,
+        "network_hosp_km": 8.377,
+        "village_to_road_km": 1.505,
+        "priority_score": 53.19,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Dohnavur Fellowship Hospital"
+      },
+      {
+        "village": "Idaikkal",
+        "subdistric": "Ambasamudram",
+        "total_urban_rural": "Rural",
+        "pop": 5733,
+        "pop_density": 223.5,
+        "nearest_hosp_km": 3.755,
+        "network_hosp_km": 10.827,
+        "village_to_road_km": 1.535,
+        "priority_score": 52.69,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Ayya Kovil"
+      },
+      {
+        "village": "Ayan Thiruvaleeswaram",
+        "subdistric": "Ambasamudram",
+        "total_urban_rural": "Rural",
+        "pop": 2113,
+        "pop_density": 601.4,
+        "nearest_hosp_km": 3.571,
+        "network_hosp_km": 9.639,
+        "village_to_road_km": 1.106,
+        "priority_score": 49.99,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Government Hospital, Vadakupappankulam"
+      },
+      {
+        "village": "Sivandipatti",
+        "subdistric": "Palayamkottai",
+        "total_urban_rural": "Rural",
+        "pop": 3454,
+        "pop_density": 179.0,
+        "nearest_hosp_km": 6.62,
+        "network_hosp_km": 11.612,
+        "village_to_road_km": 1.13,
+        "priority_score": 48.32,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Government Hospital, Reddiarpatti"
+      },
+      {
+        "village": "Sirukkankurichi",
+        "subdistric": "Tirunelveli",
+        "total_urban_rural": "Rural",
+        "pop": 612,
+        "pop_density": 148.5,
+        "nearest_hosp_km": 7.544,
+        "network_hosp_km": 10.788,
+        "village_to_road_km": 1.316,
+        "priority_score": 48.0,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Akbar Hospital"
+      },
+      {
+        "village": "Tennirkulam",
+        "subdistric": "Nanguneri",
+        "total_urban_rural": "Rural",
+        "pop": 253,
+        "pop_density": 119.8,
+        "nearest_hosp_km": 4.08,
+        "network_hosp_km": 12.206,
+        "village_to_road_km": 1.161,
+        "priority_score": 47.94,
+        "priority_level": "High Priority",
+        "network_hosp_name": "Government Hospital"
+      }
+    ]
+  }
+}

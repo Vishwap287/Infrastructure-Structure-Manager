@@ -1,0 +1,28 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local environment overrides
+.env
+.env.local
+.env.*.local
+
+# IDE / editors
+.vscode/
+.idea/
+
+# Large raw download archive (filtered outputs are kept in gis-data/)
+gis-data/vb_soi_tn_geojson.zip
+

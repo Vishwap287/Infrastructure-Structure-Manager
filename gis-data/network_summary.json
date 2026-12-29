@@ -1,0 +1,313 @@
+{
+  "method": "Multi-source Dijkstra shortest path on OSM main roads (EPSG:32643), village rep. point snapped to nearest main-road vertex",
+  "limitation": "Main roads only (trunk, primary, secondary, tertiary); village/local roads are excluded.",
+  "graph_stats": {
+    "total_nodes": 40917,
+    "main_component_nodes": 40694,
+    "connected_pct": 99.45,
+    "edges": 41434,
+    "total_road_km": 2450.4,
+    "components": 18,
+    "avg_hospital_snap_m": 79.2,
+    "max_hospital_snap_m": 1278.3
+  },
+  "network_distance_stats_km": {
+    "min_km": 0.09,
+    "mean_unweighted_km": 5.76,
+    "mean_pop_weighted_km": 3.8,
+    "max_km": 16.81,
+    "mean_detour_ratio": 1.67
+  },
+  "poor_road_connectivity": {
+    "criteria": "village representative point > 2 km from nearest main road OR 0 km of main road inside polygon",
+    "affected_units": 21,
+    "affected_pop": 49054,
+    "affected_pct": 2.9
+  },
+  "coverage_comparison": [
+    {
+      "radius_km": 1,
+      "network_covered_pop": 97145,
+      "network_not_covered_pop": 1595151,
+      "network_covered_pct": 5.74,
+      "network_not_covered_pct": 94.26,
+      "network_covered_units": 6,
+      "network_not_covered_units": 269,
+      "straight_line_covered_pct": 14.71
+    },
+    {
+      "radius_km": 3,
+      "network_covered_pop": 936466,
+      "network_not_covered_pop": 755830,
+      "network_covered_pct": 55.34,
+      "network_not_covered_pct": 44.66,
+      "network_covered_units": 58,
+      "network_not_covered_units": 217,
+      "straight_line_covered_pct": 73.5
+    },
+    {
+      "radius_km": 5,
+      "network_covered_pop": 1228711,
+      "network_not_covered_pop": 463585,
+      "network_covered_pct": 72.61,
+      "network_not_covered_pct": 27.39,
+      "network_covered_units": 133,
+      "network_not_covered_units": 142,
+      "straight_line_covered_pct": 89.91
+    },
+    {
+      "radius_km": 10,
+      "network_covered_pop": 1573603,
+      "network_not_covered_pop": 118693,
+      "network_covered_pct": 92.99,
+      "network_not_covered_pct": 7.01,
+      "network_covered_units": 240,
+      "network_not_covered_units": 35,
+      "straight_line_covered_pct": 99.49
+    }
+  ],
+  "farthest_10_by_road": [
+    {
+      "village": "Munnanjipatti",
+      "subdistric": "Nanguneri",
+      "pop": 4770,
+      "nearest_hosp_km": 12.056,
+      "network_hosp_km": 16.809,
+      "detour_ratio": 1.39,
+      "village_to_road_km": 0.045,
+      "main_road_km": 26.76,
+      "road_density_km_km2": 1.126,
+      "network_hosp_name": "Salom Hospital"
+    },
+    {
+      "village": "Pudur",
+      "subdistric": "Tirunelveli",
+      "pop": 1328,
+      "nearest_hosp_km": 7.25,
+      "network_hosp_km": 16.146,
+      "detour_ratio": 2.23,
+      "village_to_road_km": 2.545,
+      "main_road_km": 6.04,
+      "road_density_km_km2": 0.349,
+      "network_hosp_name": "Akbar Hospital"
+    },
+    {
+      "village": "Uganthanpatti",
+      "subdistric": "Tirunelveli",
+      "pop": 1099,
+      "nearest_hosp_km": 5.243,
+      "network_hosp_km": 15.112,
+      "detour_ratio": 2.88,
+      "village_to_road_km": 2.526,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Akbar Hospital"
+    },
+    {
+      "village": "Sadayaneri Venkatarayapuram",
+      "subdistric": "Nanguneri",
+      "pop": 2543,
+      "nearest_hosp_km": 11.066,
+      "network_hosp_km": 14.783,
+      "detour_ratio": 1.34,
+      "village_to_road_km": 0.309,
+      "main_road_km": 8.48,
+      "road_density_km_km2": 0.46,
+      "network_hosp_name": "Salom Hospital"
+    },
+    {
+      "village": "Chintamani",
+      "subdistric": "Nanguneri",
+      "pop": 1329,
+      "nearest_hosp_km": 11.873,
+      "network_hosp_km": 13.875,
+      "detour_ratio": 1.17,
+      "village_to_road_km": 0.188,
+      "main_road_km": 4.4,
+      "road_density_km_km2": 0.744,
+      "network_hosp_name": "Luke Hospital"
+    },
+    {
+      "village": "Deivanayagaperi",
+      "subdistric": "Nanguneri",
+      "pop": 831,
+      "nearest_hosp_km": 5.489,
+      "network_hosp_km": 13.69,
+      "detour_ratio": 2.49,
+      "village_to_road_km": 2.789,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Government Hospital, Nanguneri"
+    },
+    {
+      "village": "Singikulam Old",
+      "subdistric": "Nanguneri",
+      "pop": 533,
+      "nearest_hosp_km": 5.803,
+      "network_hosp_km": 13.219,
+      "detour_ratio": 2.28,
+      "village_to_road_km": 0.136,
+      "main_road_km": 6.21,
+      "road_density_km_km2": 0.922,
+      "network_hosp_name": "SCAD Hospital"
+    },
+    {
+      "village": "Sivalaperi",
+      "subdistric": "Palayamkottai",
+      "pop": 4571,
+      "nearest_hosp_km": 9.78,
+      "network_hosp_km": 12.984,
+      "detour_ratio": 1.33,
+      "village_to_road_km": 0.466,
+      "main_road_km": 12.64,
+      "road_density_km_km2": 0.434,
+      "network_hosp_name": "Gokul Hospital"
+    },
+    {
+      "village": "Ittamozhi",
+      "subdistric": "Nanguneri",
+      "pop": 8118,
+      "nearest_hosp_km": 8.17,
+      "network_hosp_km": 12.738,
+      "detour_ratio": 1.56,
+      "village_to_road_km": 0.074,
+      "main_road_km": 24.33,
+      "road_density_km_km2": 1.245,
+      "network_hosp_name": "Karpagam Hospital"
+    },
+    {
+      "village": "Tennirkulam",
+      "subdistric": "Nanguneri",
+      "pop": 253,
+      "nearest_hosp_km": 4.08,
+      "network_hosp_km": 12.206,
+      "detour_ratio": 2.99,
+      "village_to_road_km": 1.161,
+      "main_road_km": 0.61,
+      "road_density_km_km2": 0.287,
+      "network_hosp_name": "Government Hospital"
+    }
+  ],
+  "top_10_populated_poor_road": [
+    {
+      "village": "Vadakkuvalliyur Tp",
+      "subdistric": "Radhapuram",
+      "pop": 29417,
+      "nearest_hosp_km": 1.376,
+      "network_hosp_km": 11.714,
+      "detour_ratio": 8.51,
+      "village_to_road_km": 2.221,
+      "main_road_km": 39.84,
+      "road_density_km_km2": 0.928,
+      "network_hosp_name": "Jose Hemalatha Hospital"
+    },
+    {
+      "village": "Sengalakurichi",
+      "subdistric": "Nanguneri",
+      "pop": 3896,
+      "nearest_hosp_km": 2.734,
+      "network_hosp_km": 3.791,
+      "detour_ratio": 1.39,
+      "village_to_road_km": 0.657,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Dohnavur Fellowship Hospital"
+    },
+    {
+      "village": "A Tirumalapuram",
+      "subdistric": "Radhapuram",
+      "pop": 2543,
+      "nearest_hosp_km": 2.512,
+      "network_hosp_km": 3.956,
+      "detour_ratio": 1.57,
+      "village_to_road_km": 1.897,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Annan Hospital"
+    },
+    {
+      "village": "Virasamudram",
+      "subdistric": "Ambasamudram",
+      "pop": 1654,
+      "nearest_hosp_km": 3.363,
+      "network_hosp_km": 6.429,
+      "detour_ratio": 1.91,
+      "village_to_road_km": 0.636,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Government Hospital, Vadakupappankulam"
+    },
+    {
+      "village": "Malaiyankulam",
+      "subdistric": "Ambasamudram",
+      "pop": 1619,
+      "nearest_hosp_km": 6.27,
+      "network_hosp_km": 8.072,
+      "detour_ratio": 1.29,
+      "village_to_road_km": 2.111,
+      "main_road_km": 0.97,
+      "road_density_km_km2": 0.115,
+      "network_hosp_name": "Kanna Hospital"
+    },
+    {
+      "village": "Kapaliparai",
+      "subdistric": "Ambasamudram",
+      "pop": 1597,
+      "nearest_hosp_km": 2.658,
+      "network_hosp_km": 4.571,
+      "detour_ratio": 1.72,
+      "village_to_road_km": 0.871,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Ayya Kovil"
+    },
+    {
+      "village": "Pudur",
+      "subdistric": "Tirunelveli",
+      "pop": 1328,
+      "nearest_hosp_km": 7.25,
+      "network_hosp_km": 16.146,
+      "detour_ratio": 2.23,
+      "village_to_road_km": 2.545,
+      "main_road_km": 6.04,
+      "road_density_km_km2": 0.349,
+      "network_hosp_name": "Akbar Hospital"
+    },
+    {
+      "village": "Uganthanpatti",
+      "subdistric": "Tirunelveli",
+      "pop": 1099,
+      "nearest_hosp_km": 5.243,
+      "network_hosp_km": 15.112,
+      "detour_ratio": 2.88,
+      "village_to_road_km": 2.526,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Akbar Hospital"
+    },
+    {
+      "village": "Udayarkulam",
+      "subdistric": "Palayamkottai",
+      "pop": 955,
+      "nearest_hosp_km": 4.195,
+      "network_hosp_km": 6.857,
+      "detour_ratio": 1.63,
+      "village_to_road_km": 1.149,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Gokul Hospital"
+    },
+    {
+      "village": "Melaputhaneri",
+      "subdistric": "Palayamkottai",
+      "pop": 920,
+      "nearest_hosp_km": 4.849,
+      "network_hosp_km": 6.799,
+      "detour_ratio": 1.4,
+      "village_to_road_km": 1.166,
+      "main_road_km": 0.0,
+      "road_density_km_km2": 0.0,
+      "network_hosp_name": "Gokul Hospital"
+    }
+  ]
+}

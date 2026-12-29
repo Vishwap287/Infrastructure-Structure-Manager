@@ -1,0 +1,559 @@
+{
+  "sources": {
+    "villages_population": "Survey of India (SOI) via NWIC (nwdp.nwic.gov.in), Census 2011 attributes, filtered to post-2019 Tirunelveli boundary",
+    "hospitals": "OpenStreetMap (240 facilities, EPSG:32643)",
+    "crs": "EPSG:32643 (WGS 84 / UTM Zone 43N, metres)",
+    "distance_method": "Straight-line (Euclidean) distance from village representative point to nearest hospital"
+  },
+  "totals": {
+    "total_units": 293,
+    "populated_units": 275,
+    "uninhabited_or_zero_pop_units": 18,
+    "total_population": 1692296,
+    "total_households": 443429,
+    "total_area_km2": 3891.29,
+    "district_density_per_km2": 434.9,
+    "total_hospitals": 240
+  },
+  "distance_stats_populated_km": {
+    "min_km": 0.04,
+    "mean_unweighted_km": 3.61,
+    "mean_pop_weighted_km": 2.37,
+    "max_km": 12.06
+  },
+  "coverage": [
+    {
+      "radius_km": 1,
+      "method_point": {
+        "covered_pop": 248976,
+        "not_covered_pop": 1443320,
+        "covered_pct": 14.71,
+        "not_covered_pct": 85.29,
+        "covered_units": 19,
+        "not_covered_units": 256
+      },
+      "method_buffer_area_weighted": {
+        "covered_pop": 438537,
+        "not_covered_pop": 1253759,
+        "covered_pct": 25.91,
+        "not_covered_pct": 74.09
+      }
+    },
+    {
+      "radius_km": 3,
+      "method_point": {
+        "covered_pop": 1243905,
+        "not_covered_pop": 448391,
+        "covered_pct": 73.5,
+        "not_covered_pct": 26.5,
+        "covered_units": 127,
+        "not_covered_units": 148
+      },
+      "method_buffer_area_weighted": {
+        "covered_pop": 1155441,
+        "not_covered_pop": 536855,
+        "covered_pct": 68.28,
+        "not_covered_pct": 31.72
+      }
+    },
+    {
+      "radius_km": 5,
+      "method_point": {
+        "covered_pop": 1521538,
+        "not_covered_pop": 170758,
+        "covered_pct": 89.91,
+        "not_covered_pct": 10.09,
+        "covered_units": 214,
+        "not_covered_units": 61
+      },
+      "method_buffer_area_weighted": {
+        "covered_pop": 1489664,
+        "not_covered_pop": 202632,
+        "covered_pct": 88.03,
+        "not_covered_pct": 11.97
+      }
+    },
+    {
+      "radius_km": 10,
+      "method_point": {
+        "covered_pop": 1683654,
+        "not_covered_pop": 8642,
+        "covered_pct": 99.49,
+        "not_covered_pct": 0.51,
+        "covered_units": 272,
+        "not_covered_units": 3
+      },
+      "method_buffer_area_weighted": {
+        "covered_pop": 1678135,
+        "not_covered_pop": 14161,
+        "covered_pct": 99.16,
+        "not_covered_pct": 0.84
+      }
+    }
+  ],
+  "taluk_summary": [
+    {
+      "taluk": "Tirunelveli",
+      "units": 66,
+      "populated_units": 61,
+      "population": 642835,
+      "area_km2": 566.52,
+      "density_per_km2": 1134.7,
+      "hospitals": 36,
+      "pop_weighted_dist_km": 1.88,
+      "beyond_5km_pop": 36481
+    },
+    {
+      "taluk": "Ambasamudram",
+      "units": 78,
+      "populated_units": 70,
+      "population": 428031,
+      "area_km2": 1186.47,
+      "density_per_km2": 360.8,
+      "hospitals": 47,
+      "pop_weighted_dist_km": 1.9,
+      "beyond_5km_pop": 21339
+    },
+    {
+      "taluk": "Radhapuram",
+      "units": 43,
+      "populated_units": 42,
+      "population": 304652,
+      "area_km2": 884.73,
+      "density_per_km2": 344.3,
+      "hospitals": 42,
+      "pop_weighted_dist_km": 2.59,
+      "beyond_5km_pop": 22627
+    },
+    {
+      "taluk": "Nanguneri",
+      "units": 64,
+      "populated_units": 62,
+      "population": 225602,
+      "area_km2": 933.41,
+      "density_per_km2": 241.7,
+      "hospitals": 27,
+      "pop_weighted_dist_km": 3.82,
+      "beyond_5km_pop": 71863
+    },
+    {
+      "taluk": "Palayamkottai",
+      "units": 42,
+      "populated_units": 40,
+      "population": 91176,
+      "area_km2": 320.16,
+      "density_per_km2": 284.8,
+      "hospitals": 88,
+      "pop_weighted_dist_km": 3.71,
+      "beyond_5km_pop": 18448
+    }
+  ],
+  "top_10_population": [
+    {
+      "village": "Tirunelveli M Corp",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Urban",
+      "pop": 473637,
+      "area_km2": 32.4652,
+      "pop_density": 14589.1,
+      "nearest_hosp_km": 1.19,
+      "nearest_hosp_name": "Unnamed hospital"
+    },
+    {
+      "village": "Vikramasingapuram M",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 47241,
+      "area_km2": 26.8455,
+      "pop_density": 1759.7,
+      "nearest_hosp_km": 0.687,
+      "nearest_hosp_name": "Chandra Nursing Home"
+    },
+    {
+      "village": "Ambasamudram M",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 35645,
+      "area_km2": 17.9718,
+      "pop_density": 1983.4,
+      "nearest_hosp_km": 0.039,
+      "nearest_hosp_name": "Dr. Sankaranarayanan Hospital"
+    },
+    {
+      "village": "Kalakad Tp",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Urban",
+      "pop": 30921,
+      "area_km2": 24.0263,
+      "pop_density": 1287.0,
+      "nearest_hosp_km": 2.133,
+      "nearest_hosp_name": "Parvathy Nursing Home"
+    },
+    {
+      "village": "Panagudi Tp",
+      "subdistric": "Radhapuram",
+      "total_urban_rural": "Urban",
+      "pop": 29895,
+      "area_km2": 46.1296,
+      "pop_density": 648.1,
+      "nearest_hosp_km": 1.701,
+      "nearest_hosp_name": "Jose Hemalatha Hospital"
+    },
+    {
+      "village": "Vadakkuvalliyur Tp",
+      "subdistric": "Radhapuram",
+      "total_urban_rural": "Urban",
+      "pop": 29417,
+      "area_km2": 42.9147,
+      "pop_density": 685.5,
+      "nearest_hosp_km": 1.376,
+      "nearest_hosp_name": "Valliyur Government Hospital"
+    },
+    {
+      "village": "Kalladaikurichi Tp",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 26398,
+      "area_km2": 8.3256,
+      "pop_density": 3170.7,
+      "nearest_hosp_km": 0.298,
+      "nearest_hosp_name": "Damayanthi Hospital"
+    },
+    {
+      "village": "Thisayanvilai Tp",
+      "subdistric": "Radhapuram",
+      "total_urban_rural": "Urban",
+      "pop": 23702,
+      "area_km2": 11.9581,
+      "pop_density": 1982.1,
+      "nearest_hosp_km": 0.944,
+      "nearest_hosp_name": "Karpagam Hospital"
+    },
+    {
+      "village": "Veeravanallur Tp",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 19585,
+      "area_km2": 13.0812,
+      "pop_density": 1497.2,
+      "nearest_hosp_km": 0.705,
+      "nearest_hosp_name": "Kumarasamy Hospital"
+    },
+    {
+      "village": "Cheranmadevi Tp",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 18327,
+      "area_km2": 17.2956,
+      "pop_density": 1059.6,
+      "nearest_hosp_km": 0.886,
+      "nearest_hosp_name": "BMK Siddha Hospital"
+    }
+  ],
+  "low_10_population": [
+    {
+      "village": "Vilvarayankulam",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 15,
+      "area_km2": 0.8084,
+      "pop_density": 18.6,
+      "nearest_hosp_km": 2.593,
+      "nearest_hosp_name": "Government Hospital, Nanguneri"
+    },
+    {
+      "village": "Thuvarasi",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 42,
+      "area_km2": 2.8586,
+      "pop_density": 14.7,
+      "nearest_hosp_km": 5.154,
+      "nearest_hosp_name": "Pettai Government Hospital"
+    },
+    {
+      "village": "Thiruthu",
+      "subdistric": "Palayamkottai",
+      "total_urban_rural": "Rural",
+      "pop": 52,
+      "area_km2": 0.775,
+      "pop_density": 67.1,
+      "nearest_hosp_km": 4.823,
+      "nearest_hosp_name": "Gokul Hospital"
+    },
+    {
+      "village": "Sivaniyarkulam",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 59,
+      "area_km2": 1.712,
+      "pop_density": 34.5,
+      "nearest_hosp_km": 6.813,
+      "nearest_hosp_name": "Pushpam Memorial Hospital"
+    },
+    {
+      "village": "Inam Idaiyankulam",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 64,
+      "area_km2": 1.0296,
+      "pop_density": 62.2,
+      "nearest_hosp_km": 2.149,
+      "nearest_hosp_name": "Aysha Hospital"
+    },
+    {
+      "village": "Gangainadarkulam",
+      "subdistric": "Palayamkottai",
+      "total_urban_rural": "Rural",
+      "pop": 73,
+      "area_km2": 0.3302,
+      "pop_density": 221.1,
+      "nearest_hosp_km": 6.158,
+      "nearest_hosp_name": "Aysha Hospital"
+    },
+    {
+      "village": "Kuravankulam",
+      "subdistric": "Palayamkottai",
+      "total_urban_rural": "Rural",
+      "pop": 75,
+      "area_km2": 1.5878,
+      "pop_density": 47.2,
+      "nearest_hosp_km": 4.315,
+      "nearest_hosp_name": "SCAD Hospital"
+    },
+    {
+      "village": "Kattalai Udayaneri",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 107,
+      "area_km2": 0.5432,
+      "pop_density": 197.0,
+      "nearest_hosp_km": 3.914,
+      "nearest_hosp_name": "Sankar Hospital"
+    },
+    {
+      "village": "Srivaramangaipuram",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 116,
+      "area_km2": 2.0043,
+      "pop_density": 57.9,
+      "nearest_hosp_km": 5.532,
+      "nearest_hosp_name": "Government Hospital, Nanguneri"
+    },
+    {
+      "village": "Alangulam",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 124,
+      "area_km2": 1.2887,
+      "pop_density": 96.2,
+      "nearest_hosp_km": 2.12,
+      "nearest_hosp_name": "The Dohnavur Fellowship"
+    }
+  ],
+  "top_10_density": [
+    {
+      "village": "Tirunelveli M Corp",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Urban",
+      "pop": 473637,
+      "area_km2": 32.4652,
+      "pop_density": 14589.1,
+      "nearest_hosp_km": 1.19,
+      "nearest_hosp_name": "Unnamed hospital"
+    },
+    {
+      "village": "Kasidharmam",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Rural",
+      "pop": 4664,
+      "area_km2": 0.8979,
+      "pop_density": 5194.3,
+      "nearest_hosp_km": 0.81,
+      "nearest_hosp_name": "Ayya Kovil"
+    },
+    {
+      "village": "Kalladaikurichi Tp",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 26398,
+      "area_km2": 8.3256,
+      "pop_density": 3170.7,
+      "nearest_hosp_km": 0.298,
+      "nearest_hosp_name": "Damayanthi Hospital"
+    },
+    {
+      "village": "Harikesavanallur",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Rural",
+      "pop": 2653,
+      "area_km2": 0.9387,
+      "pop_density": 2826.2,
+      "nearest_hosp_km": 1.672,
+      "nearest_hosp_name": "Lakshmi Hospital"
+    },
+    {
+      "village": "Keelanatham",
+      "subdistric": "Palayamkottai",
+      "total_urban_rural": "Rural",
+      "pop": 11570,
+      "area_km2": 4.3765,
+      "pop_density": 2643.7,
+      "nearest_hosp_km": 1.632,
+      "nearest_hosp_name": "Jeni Hospital"
+    },
+    {
+      "village": "Therku Kadayam Part",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Rural",
+      "pop": 5059,
+      "area_km2": 1.9868,
+      "pop_density": 2546.3,
+      "nearest_hosp_km": 1.497,
+      "nearest_hosp_name": "Sugam Hospital"
+    },
+    {
+      "village": "Veppankulam",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 1537,
+      "area_km2": 0.6121,
+      "pop_density": 2511.0,
+      "nearest_hosp_km": 2.494,
+      "nearest_hosp_name": "Unnamed hospital"
+    },
+    {
+      "village": "Kadayam CT",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 5430,
+      "area_km2": 2.4521,
+      "pop_density": 2214.4,
+      "nearest_hosp_km": 1.941,
+      "nearest_hosp_name": "Sugam Hospital"
+    },
+    {
+      "village": "Kuniyur",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Rural",
+      "pop": 3427,
+      "area_km2": 1.5544,
+      "pop_density": 2204.7,
+      "nearest_hosp_km": 1.235,
+      "nearest_hosp_name": "BMK Siddha Hospital"
+    },
+    {
+      "village": "Mukkudal Tp",
+      "subdistric": "Ambasamudram",
+      "total_urban_rural": "Urban",
+      "pop": 14983,
+      "area_km2": 7.3468,
+      "pop_density": 2039.4,
+      "nearest_hosp_km": 0.694,
+      "nearest_hosp_name": "Pushpam Memorial Hospital"
+    }
+  ],
+  "farthest_10_populated": [
+    {
+      "village": "Munnanjipatti",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 4770,
+      "area_km2": 23.768,
+      "pop_density": 200.7,
+      "nearest_hosp_km": 12.056,
+      "nearest_hosp_name": "Salom Hospital"
+    },
+    {
+      "village": "Chintamani",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 1329,
+      "area_km2": 5.9148,
+      "pop_density": 224.7,
+      "nearest_hosp_km": 11.873,
+      "nearest_hosp_name": "Luke Hospital"
+    },
+    {
+      "village": "Sadayaneri Venkatarayapuram",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 2543,
+      "area_km2": 18.4448,
+      "pop_density": 137.9,
+      "nearest_hosp_km": 11.066,
+      "nearest_hosp_name": "Salom Hospital"
+    },
+    {
+      "village": "Sivalaperi",
+      "subdistric": "Palayamkottai",
+      "total_urban_rural": "Rural",
+      "pop": 4571,
+      "area_km2": 29.0957,
+      "pop_density": 157.1,
+      "nearest_hosp_km": 9.78,
+      "nearest_hosp_name": "Sankar Hospital"
+    },
+    {
+      "village": "Kottaikarungulam",
+      "subdistric": "Radhapuram",
+      "total_urban_rural": "Rural",
+      "pop": 3160,
+      "area_km2": 41.4676,
+      "pop_density": 76.2,
+      "nearest_hosp_km": 9.03,
+      "nearest_hosp_name": "Salom Hospital"
+    },
+    {
+      "village": "Kasthurirangapuram",
+      "subdistric": "Radhapuram",
+      "total_urban_rural": "Rural",
+      "pop": 3081,
+      "area_km2": 40.1937,
+      "pop_density": 76.7,
+      "nearest_hosp_km": 8.586,
+      "nearest_hosp_name": "Government Hospital, Radhapuram"
+    },
+    {
+      "village": "Moolakaraipatti Tp",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Urban",
+      "pop": 11112,
+      "area_km2": 42.5973,
+      "pop_density": 260.9,
+      "nearest_hosp_km": 8.34,
+      "nearest_hosp_name": "Luke Hospital"
+    },
+    {
+      "village": "Therkupatti",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 3066,
+      "area_km2": 3.9804,
+      "pop_density": 770.3,
+      "nearest_hosp_km": 8.314,
+      "nearest_hosp_name": "Myopathy Hospital"
+    },
+    {
+      "village": "Ittamozhi",
+      "subdistric": "Nanguneri",
+      "total_urban_rural": "Rural",
+      "pop": 8118,
+      "area_km2": 19.5442,
+      "pop_density": 415.4,
+      "nearest_hosp_km": 8.17,
+      "nearest_hosp_name": "Govt hospital (siddha only)"
+    },
+    {
+      "village": "Karuvanallur",
+      "subdistric": "Tirunelveli",
+      "total_urban_rural": "Rural",
+      "pop": 483,
+      "area_km2": 9.3665,
+      "pop_density": 51.6,
+      "nearest_hosp_km": 7.905,
+      "nearest_hosp_name": "Pushpam Memorial Hospital"
+    }
+  ]
+}
