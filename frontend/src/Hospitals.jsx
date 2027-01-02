@@ -39,10 +39,45 @@ function exportCsv(rows) {
   URL.revokeObjectURL(url)
 }
 
-export default function Hospitals({ hospitals, boundary }) {
+export default function Hospitals({ hospitals, boundary, isAdmin = false, customHospitals = [], onSaveCustom }) {
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
   const [mapTarget, setMapTarget] = useState(null)
+  const [showAdd, setShowAdd] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newLat, setNewLat] = useState('')
+  const [newLng, setNewLng] = useState('')
+  const [formError, setFormError] = useState('')
+
+  function handleAddHospital(e) {
+    e.preventDefault()
+    const lat = Number(newLat)
+    const lng = Number(newLng)
+    if (!newName.trim()) {
+      setFormError('Enter a hospital name.')
+      return
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 8.05 || lat > 9.05 || lng < 77.0 || lng > 78.1) {
+      setFormError('Enter valid Tirunelveli coordinates (Lat 8.05–9.05, Lng 77.00–78.10).')
+      return
+    }
+    const entry = {
+      type: 'Feature',
+      properties: { name: newName.trim(), isCustom: true, customId: String(Date.now()) },
+      geometry: { type: 'Point', coordinates: [lng, lat] }
+    }
+    onSaveCustom?.([...customHospitals, entry])
+    setNewName('')
+    setNewLat('')
+    setNewLng('')
+    setFormError('')
+    setShowAdd(false)
+  }
+
+  function handleDeleteCustom(customId) {
+    onSaveCustom?.(customHospitals.filter((h) => h.properties.customId !== customId))
+    setSelectedId(null)
+  }
 
   const items = useMemo(
     () =>
@@ -91,16 +126,59 @@ export default function Hospitals({ hospitals, boundary }) {
           >
             Reset map
           </button>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={matches.length === 0}
-            onClick={() => exportCsv(matches)}
-          >
-            Export CSV ({matches.length})
-          </button>
+          {isAdmin ? (
+            <>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => { setShowAdd((v) => !v); setFormError('') }}
+              >
+                {showAdd ? 'Cancel' : '+ Add Hospital'}
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={matches.length === 0}
+                onClick={() => exportCsv(matches)}
+              >
+                Export CSV ({matches.length})
+              </button>
+            </>
+          ) : (
+            <span className="view-only-badge">View-only mode</span>
+          )}
         </div>
       </div>
+
+      {isAdmin && showAdd && (
+        <form className="admin-manage-box" onSubmit={handleAddHospital}>
+          <strong>Add Hospital (Admin session entry — does not modify OSM file)</strong>
+          <div className="admin-form-grid">
+            <input
+              type="text"
+              placeholder="Hospital name"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+            <input
+              type="number"
+              step="any"
+              placeholder="Latitude (e.g. 8.7139)"
+              value={newLat}
+              onChange={(e) => setNewLat(e.target.value)}
+            />
+            <input
+              type="number"
+              step="any"
+              placeholder="Longitude (e.g. 77.7567)"
+              value={newLng}
+              onChange={(e) => setNewLng(e.target.value)}
+            />
+            <button type="submit" className="btn-primary">Save</button>
+          </div>
+          {formError && <p style={{ color: '#dc2626', fontSize: '12px', marginTop: '6px' }}>{formError}</p>}
+        </form>
+      )}
 
       <div className="hospital-search-row">
         <input
@@ -173,7 +251,17 @@ export default function Hospitals({ hospitals, boundary }) {
               <Popup>
                 <strong>{h.properties.name || 'Unnamed hospital'}</strong>
                 <br />
-                {lat.toFixed(5)}, {lng.toFixed(5)}
+                Source: {h.properties.isCustom ? 'Admin Added (session)' : 'OpenStreetMap'}
+                <br />
+                Lat: {lat.toFixed(5)}, Lng: {lng.toFixed(5)}
+                <br />
+                <a
+                  href={`https://www.google.com/maps?q=${lat},${lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open in Google Maps →
+                </a>
               </Popup>
             </CircleMarker>
           )
@@ -183,12 +271,18 @@ export default function Hospitals({ hospitals, boundary }) {
       <div style={{ maxHeight: '45vh', overflowY: 'auto' }}>
         <table className="hospital-table" style={{ width: '100%', textAlign: 'left' }}>
           <thead>
-            <tr><th>Name</th><th>Latitude</th><th>Longitude</th></tr>
+            <tr>
+              <th>Name</th>
+              <th>Source</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
+              {isAdmin && <th>Action</th>}
+            </tr>
           </thead>
           <tbody>
             {matches.length === 0 ? (
               <tr>
-                <td colSpan={3} style={{ textAlign: 'center', color: '#64748b', padding: '20px' }}>
+                <td colSpan={isAdmin ? 5 : 4} style={{ textAlign: 'center', color: '#64748b', padding: '20px' }}>
                   No hospitals match "{search}".
                 </td>
               </tr>
@@ -200,8 +294,27 @@ export default function Hospitals({ hospitals, boundary }) {
                   onClick={() => selectHospital(h)}
                 >
                   <td>{h.properties.name || 'Unnamed hospital'}</td>
+                  <td>{h.properties.isCustom ? 'Admin Added' : 'OSM'}</td>
                   <td>{h.geometry.coordinates[1].toFixed(5)}</td>
                   <td>{h.geometry.coordinates[0].toFixed(5)}</td>
+                  {isAdmin && (
+                    <td>
+                      {h.properties.isCustom ? (
+                        <button
+                          type="button"
+                          className="btn-danger-sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleDeleteCustom(h.properties.customId)
+                          }}
+                        >
+                          Delete
+                        </button>
+                      ) : (
+                        <span style={{ color: '#94a3b8', fontSize: '12px' }}>OSM locked</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))
             )}

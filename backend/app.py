@@ -33,12 +33,14 @@ ROAD_FILE = os.path.join(
 ACCESS_CLASS_FILE = os.path.join(BASE_DIR, "..", "gis-data", "access_class.tif")
 ACCESS_SCORE_FILE = os.path.join(BASE_DIR, "..", "gis-data", "accessibility_final.tif")
 DIST_HOSPITAL_FILE = os.path.join(BASE_DIR, "..", "gis-data", "dist_hospital_final.tif")
+DIST_ROAD_FILE = os.path.join(BASE_DIR, "..", "gis-data", "dist_road.tif")
 
 # Analyzed Village Datasets (Steps 3-5)
 VILLAGES_PRIORITY_FILE = os.path.join(BASE_DIR, "..", "gis-data", "tirunelveli_villages_priority.gpkg")
 COVERAGE_SUMMARY_FILE = os.path.join(BASE_DIR, "..", "gis-data", "coverage_summary.json")
 NETWORK_SUMMARY_FILE = os.path.join(BASE_DIR, "..", "gis-data", "network_summary.json")
 PRIORITY_WORKERS_FILE = os.path.join(BASE_DIR, "..", "gis-data", "priority_and_workers_summary.json")
+PAPER_METRICS_FILE = os.path.join(BASE_DIR, "..", "gis-data", "paper_metrics_summary.json")
 
 CLASS_META = {
     1: ("Very High", "#0f7b1f"),
@@ -210,6 +212,7 @@ def get_point_info():
         cls_val = _sample_raster(ACCESS_CLASS_FILE, x, y)
         score_val = _sample_raster(ACCESS_SCORE_FILE, x, y)
         dist_val = _sample_raster(DIST_HOSPITAL_FILE, x, y)
+        road_val = _sample_raster(DIST_ROAD_FILE, x, y)
 
         if cls_val is None:
             return jsonify({
@@ -222,6 +225,20 @@ def get_point_info():
         code = int(round(cls_val))
         name, colour = CLASS_META.get(code, ("Unknown", "#64748b"))
 
+        # Exact Priority Areas rule (matches Priority.jsx & gap.png)
+        priority_tier = "Not a gap area"
+        priority_colour = "#16a34a"
+        if road_val is not None:
+            if code == 5 and road_val > 2000:
+                priority_tier = "High priority"
+                priority_colour = "#b91c1c"
+            elif (code == 5 and road_val <= 2000) or (code == 4 and road_val > 2000):
+                priority_tier = "Medium priority"
+                priority_colour = "#ea580c"
+            elif code == 4 and road_val <= 2000:
+                priority_tier = "Low priority"
+                priority_colour = "#eab308"
+
         return jsonify({
             "lat": round(lat, 5),
             "lng": round(lng, 5),
@@ -230,7 +247,10 @@ def get_point_info():
             "class_name": name,
             "class_colour": colour,
             "score": round(score_val, 2) if score_val is not None else None,
-            "distance_km": round(dist_val / 1000, 2) if dist_val is not None else None
+            "distance_km": round(dist_val / 1000, 2) if dist_val is not None else None,
+            "road_dist_km": round(road_val / 1000, 2) if road_val is not None else None,
+            "priority_tier": priority_tier,
+            "priority_colour": priority_colour
         })
 
     except Exception as error:
@@ -288,6 +308,18 @@ def get_villages():
             gdf[c] = gdf[c].fillna(0)
 
         return jsonify(gdf.to_crs(epsg=4326).__geo_interface__)
+    except Exception as error:
+        return jsonify({"error": str(error)}), 500
+
+
+# Base research paper spatial statistics API (ANN, PHFR, Served %, CV %)
+@app.route("/api/paper-metrics")
+def get_paper_metrics():
+    try:
+        if not os.path.exists(PAPER_METRICS_FILE):
+            return jsonify({"error": "Paper metrics summary not found"}), 404
+        with open(PAPER_METRICS_FILE, "r", encoding="utf-8") as f:
+            return jsonify(json.load(f))
     except Exception as error:
         return jsonify({"error": str(error)}), 500
 

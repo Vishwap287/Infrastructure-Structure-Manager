@@ -43,7 +43,25 @@
   transition: transform 0.2s;
 }
 .login-button:hover { transform: translateY(-2px); }
-.login-foot { margin-top: 22px; text-align: center; color: #94a3b8; }
+.login-foot { margin-top: 12px; text-align: center; color: #94a3b8; }
+.login-hint { margin-top: 14px; text-align: center; color: #64748b; font-size: 12px; }
+.login-hint code { background: #eef2ff; color: #4338ca; padding: 1px 5px; border-radius: 4px; }
+.role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.role-tab {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.role-tab.active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  color: #3730a3;
+}
 
 @media (max-width: 760px) {
   .login-box { grid-template-columns: 1fr; }

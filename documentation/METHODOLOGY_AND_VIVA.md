@@ -28,7 +28,17 @@ flowchart LR
 | District working population | **Census of India 2011 PCA** (`tn_census2011_district_pca.csv`, State `33`, District `628`) | 2011 | **Pre-2019 undivided Tirunelveli** (`3,077,233` people, incl. Tenkasi) |
 | Hospitals & main roads | **OpenStreetMap** (`hospitals_utm.gpkg`, `roads_utm.gpkg`) | `EPSG:32643` | `240` hospitals; `1,959` main-road segments (`2,450.4 km`) |
 | Composite accessibility rasters | **QGIS 3.44** (`access_class.tif`, `accessibility_final.tif`, `dist_hospital_final.tif`) | `EPSG:32643` | ~100 m pixels; equal-weight overlay |
-| Population overlay estimates | **WorldPop 2020** *(summary table in Reports/Priority)* | 2020 | Modelled estimate (`19.19 lakh`), not census |
+| Population overlay estimates | **WorldPop 2020** *(summary table in Reports/Priority)* | 2020 | **Modelled estimate (`19.19 lakh`)**, separate from Census 2011 |
+
+### Area & Population Reconciliation (Exact Cross-Check)
+
+| Source / Layer | Area (km²) | Population | Type / Scope |
+| --- | ---: | ---: | --- |
+| `district..gpkg` (OSM outer boundary) | `3,892.47` | — | Vector outer boundary |
+| `tirunelveli_villages_priority.gpkg` (293 SOI polygons) | `3,891.29` | **`1,692,296` (`16.92 lakh`)** | **Official Census 2011**, post-2019 Tirunelveli (`-1.18 km²`, `-0.03%` vs OSM border) |
+| `dist_hospital_final.tif` (`389,260` px @ 100 m) | `3,892.60` | — | 100 m raster pixel rounding |
+| `access_class.tif` (`387,492` px @ ~100.2×100.1 m) | `3,887.90` | **`19.19 lakh`** *(WorldPop 2020)* | **Modelled estimate** (NOT census), raster mask across 4 layers |
+| `tn_census2011_district_pca.csv` (District `628`) | `6,693.00` | **`3,077,233` (`30.77 lakh`)** | **Official Census 2011 PCA**, **pre-2019 undivided** (incl. Tenkasi) |
 
 ---
 
@@ -115,10 +125,29 @@ Straight-line distance ignores road bends, junctions, and missing direct links. 
 Every populated village is assigned **once** to its *nearest* hospital (rep-point method), so covered + not-covered always sums to **`1,692,296`**. In Step 3 we also cross-checked using the **dissolved union** of all 240 hospital buffers (`union_all()`), so overlapping circles are merged before intersecting village polygons.
 
 **Q3: Why did you drop `population` from the 4-factor priority formula and keep 3 factors?**  
-Including both `population` and `pop_density` double-counted urban size (`50%` weight), falsely ranking `Tirunelveli M Corp` at `#6` even though its road distance is only `1.56 km`. Using 3 equal-weight, non-redundant factors (`density`, `road distance`, `main-road gap`) moved it to rank `#62 / 275`.
+Including both `population` and `pop_density` double-counted urban size (`50%` weight), falsely ranking `Tirunelveli M Corp` at `#6` even though its road distance is only `1.56 km`. Using 3 equal-weight, non-redundant factors (`log density`, `road-network distance`, `distance to nearest main road`) moved it to rank `#62 / 275`.
 
 **Q4: Why did you build your own Dijkstra router instead of installing `networkx`?**  
 Python's built-in `heapq` runs multi-source Dijkstra from all `240` hospital nodes simultaneously in under a second across `40,917` nodes and `41,434` edges — zero extra dependencies and easy to audit.
 
 **Q5: Why use `EPSG:32643` instead of `EPSG:4326`?**  
 `EPSG:4326` uses degrees (not metres). `EPSG:32643` (UTM Zone 43N) measures distances and areas directly in metres/km² accurately for Tirunelveli. Results are converted back to `EPSG:4326` only when sent to Leaflet.
+
+---
+
+## 8. Base Paper Statistical Metrics (`Haq et al., Discover Geoscience (2025) 3:135`)
+
+Computed in `backend/analyze_paper_metrics.py` → `gis-data/paper_metrics_summary.json` (`EPSG:32643`):
+
+- **Average Nearest Neighbor (ANN):** `N = 240`, study area `3,892.47 km²`, observed mean **`655.57 m`** vs expected random **`2,013.62 m`**, **`NNR = 0.3256`**, **`z = -19.9882`**, **`p < 0.0001`** → **Strongly Clustered** *(unlike Bathinda's NNR `1.15`, dispersed, which included rural SCs/PHCs)*.
+- **Facility Ratio (PHFR per 10,000 people):** District **`1.42`** (`7,051` persons/hospital across all 240 mapped OSM hospitals). Combined `Tirunelveli + Palayamkottai` = `124` hospitals / `734,011` people = `1.69` per `10,000`.
+- **Served vs Underserved Villages (`275` populated units):**
+  - Served (`≥ 1` hospital inside boundary): **`47 / 275` (`17.1%`)** — `1,013,291` people (`59.9%`)
+  - Underserved (`0` hospitals inside boundary): **`228 / 275` (`82.9%`)** — `679,005` people (`40.1%`)
+- **Inter-Taluk Coefficient of Variation (`CV %`, sample SD `ddof=1` across 5 taluks):**
+  - Hospitals per taluk: **`49.10%`** (High)
+  - PHFR per `10,000`: **`138.72%`** (Very High — skewed by `85` city hospitals in the `pop=0` Palayamkottai split polygon)
+  - Persons per hospital: **`69.02%`** (Very High)
+  - Served villages share: **`72.12%`** (Very High)
+  - Pop-weighted road distance: **`33.23%`** (High)
+- **Honest IPHS Limitation:** Indian Public Health Standards (SC: 5,000/3,000; PHC: 30,000/20,000; CHC: 120,000/80,000) require government facility-tier classification (`SC/PHC/CHC/SDH/DH`), which OpenStreetMap `amenity=hospital` tags do not reliably provide.

@@ -15,20 +15,40 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Stay logged in while this browser tab is open
-  const [loggedIn, setLoggedIn] = useState(
-    () => sessionStorage.getItem('admin') === 'yes'
-  )
+  // Stay logged in while this browser tab is open (admin = full control, user = view-only)
+  const [role, setRole] = useState(() => {
+    const saved = sessionStorage.getItem('role')
+    if (saved === 'admin' || saved === 'user') return saved
+    return sessionStorage.getItem('admin') === 'yes' ? 'admin' : null
+  })
+  const isAdmin = role === 'admin'
 
-  function login() {
-    sessionStorage.setItem('admin', 'yes')
-    setLoggedIn(true)
+  function login(selectedRole) {
+    sessionStorage.setItem('role', selectedRole)
+    if (selectedRole === 'admin') sessionStorage.setItem('admin', 'yes')
+    else sessionStorage.removeItem('admin')
+    setRole(selectedRole)
   }
 
   function logout() {
+    sessionStorage.removeItem('role')
     sessionStorage.removeItem('admin')
     setActivePage('Dashboard')
-    setLoggedIn(false)
+    setRole(null)
+  }
+
+  // Session-only custom hospitals managed by Admin (does NOT alter OSM GeoPackage)
+  const [customHospitals, setCustomHospitals] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('customHospitals') || '[]')
+    } catch {
+      return []
+    }
+  })
+
+  function saveCustomHospitals(next) {
+    setCustomHospitals(next)
+    sessionStorage.setItem('customHospitals', JSON.stringify(next))
   }
 
   const [hospitals, setHospitals] = useState([])
@@ -108,10 +128,10 @@ function App() {
   ]
 
   const analysisModules = [
-    { label: 'Hospital Distribution', target: 'Hospital Infrastructure' },
-    { label: 'Hospital Accessibility', target: 'Accessibility Analysis' },
-    { label: 'Road Connectivity', target: 'Road Infrastructure' },
-    { label: 'Infrastructure Gap Analysis', target: 'Priority Areas' }
+    { label: 'Hospital Distribution', detail: '240 OSM facilities mapped', target: 'Hospital Infrastructure' },
+    { label: 'Hospital Accessibility', detail: 'Raster + 1–10 km coverage', target: 'Accessibility Analysis' },
+    { label: 'Road Connectivity', detail: '2,450.4 km · 99.45% connected', target: 'Road Infrastructure' },
+    { label: 'Infrastructure Gap Analysis', detail: 'High / Medium / Low tiers', target: 'Priority Areas' }
   ]
 
   function navigateTo(page) {
@@ -123,7 +143,9 @@ function App() {
     ? Math.round(summary.road_total_km).toLocaleString('en-IN')
     : '2,450'
 
-  if (!loggedIn) return <Login onLogin={login} />
+  const allHospitals = [...hospitals, ...customHospitals]
+
+  if (!role) return <Login onLogin={login} />
 
   return (
     <div className="app">
@@ -175,8 +197,8 @@ function App() {
               <p>Infrastructure monitoring and decision support</p>
             </div>
           </div>
-          <button type="button" className="admin" onClick={logout}>
-            Admin <span className="admin-divider">|</span> Logout
+          <button type="button" className={isAdmin ? 'admin' : 'admin user-pill'} onClick={logout}>
+            {isAdmin ? 'Admin' : 'User · View Only'} <span className="admin-divider">|</span> Logout
           </button>
         </header>
 
@@ -186,131 +208,235 @@ function App() {
           </p>
         )}
 
+        <div key={activePage} className="page-enter">
         {activePage === 'Hospital Infrastructure' ? (
-          <Hospitals hospitals={hospitals} boundary={boundary} />
+          <Hospitals
+            hospitals={allHospitals}
+            boundary={boundary}
+            isAdmin={isAdmin}
+            customHospitals={customHospitals}
+            onSaveCustom={saveCustomHospitals}
+          />
         ) : activePage === 'Road Infrastructure' ? (
           <Roads boundary={boundary} />
         ) : activePage === 'Accessibility Analysis' ? (
-          <Accessibility hospitals={hospitals} boundary={boundary} />
+          <Accessibility hospitals={allHospitals} boundary={boundary} />
         ) : activePage === 'Village Analysis' ? (
-          <VillageAnalysis boundary={boundary} />
+          <VillageAnalysis boundary={boundary} isAdmin={isAdmin} />
         ) : activePage === 'Priority Areas' ? (
-          <Priority hospitals={hospitals} boundary={boundary} />
+          <Priority hospitals={allHospitals} boundary={boundary} />
         ) : activePage === 'Reports' ? (
-          <Reports hospitalCount={hospitals.length} />
+          <Reports hospitalCount={allHospitals.length} isAdmin={isAdmin} />
         ) : (
           <>
-        <section className="welcome">
-          <div>
-            <h1>Infrastructure Structure Manager</h1>
-            <p>
-              Hospital and road infrastructure analysis
-              for Tirunelveli District.
-            </p>
-          </div>
-          <span className="district-tag">TIRUNELVELI DISTRICT</span>
-        </section>
+            <section className="welcome">
+              <div>
+                <h1>Infrastructure Structure Manager</h1>
+                <p>
+                  Hospital and road infrastructure analysis
+                  for Tirunelveli District.
+                </p>
+              </div>
+              <span className="district-tag">TIRUNELVELI DISTRICT</span>
+            </section>
 
-        <section className="stats">
-          <button type="button" className="stat-card" onClick={() => navigateTo('Hospital Infrastructure')}>
-            <span>Hospital Facilities</span>
-            <h2>{summary?.hospital_count || hospitals.length || '--'}</h2>
-            <small>From OpenStreetMap →</small>
-          </button>
+            <section className="stats">
+              <button type="button" className="stat-card" onClick={() => navigateTo('Hospital Infrastructure')}>
+                <div className="stat-head">
+                  <span>Hospital Facilities</span>
+                  <div className="stat-icon icon-indigo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </div>
+                </div>
+                <h2>{allHospitals.length || summary?.hospital_count || '--'}</h2>
+                <small>{customHospitals.length ? `Incl. ${customHospitals.length} admin added →` : 'From OpenStreetMap →'}</small>
+              </button>
 
-          <button type="button" className="stat-card" onClick={() => navigateTo('Road Infrastructure')}>
-            <span>Road Network</span>
-            <h2>{roadKmDisplay}</h2>
-            <small>{summary ? 'km live from API →' : 'km of main roads →'}</small>
-          </button>
+              <button type="button" className="stat-card" onClick={() => navigateTo('Road Infrastructure')}>
+                <div className="stat-head">
+                  <span>Road Network</span>
+                  <div className="stat-icon icon-sky" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 19 8 5m8 0 4 14M12 7v2m0 4v2m0 4v0" />
+                    </svg>
+                  </div>
+                </div>
+                <h2>{roadKmDisplay}</h2>
+                <small>{summary ? 'km live from API →' : 'km of main roads →'}</small>
+              </button>
 
-          <button type="button" className="stat-card" onClick={() => navigateTo('Accessibility Analysis')}>
-            <span>Accessibility Gaps</span>
-            <h2>40.4%</h2>
-            <small>Area with low or very low access →</small>
-          </button>
+              <button type="button" className="stat-card" onClick={() => navigateTo('Accessibility Analysis')}>
+                <div className="stat-head">
+                  <span>Accessibility Gaps</span>
+                  <div className="stat-icon icon-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="8" />
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2" />
+                    </svg>
+                  </div>
+                </div>
+                <h2>40.4%</h2>
+                <small>Area with low or very low access →</small>
+              </button>
 
-          <button type="button" className="stat-card" onClick={() => navigateTo('Priority Areas')}>
-            <span>Priority Areas</span>
-            <h2>1,570</h2>
-            <small>sq km to examine first →</small>
-          </button>
-        </section>
+              <button type="button" className="stat-card" onClick={() => navigateTo('Village Analysis')}>
+                <div className="stat-head">
+                  <span>High Priority Areas</span>
+                  <div className="stat-icon icon-rose" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 21V4m0 0h11l-2.5 4.5L16 13H5" />
+                    </svg>
+                  </div>
+                </div>
+                <h2>1,130.87</h2>
+                <small>km² across 92 units →</small>
+              </button>
+            </section>
 
-      
-<section className="content-grid">
-  <div className="panel map-panel">
-    <h3>District Infrastructure Map</h3>
-    <p>Hospital locations and road connectivity</p>
 
-    <MapContainer
-      center={[8.7139, 77.7567]}
-      zoom={10}
-      minZoom={9}
-      maxBounds={[[8.05, 77.0], [9.05, 78.1]]}
-      maxBoundsViscosity={1.0}
-      scrollWheelZoom={true}
-      style={{
-        height: '320px',
-        width: '100%',
-        borderRadius: '10px'
-      }}
-    >
-      <TileLayer
-        attribution='&copy; OpenStreetMap contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+            <section className="content-grid">
+              <div className="panel map-panel">
+                <h3>District Infrastructure Map</h3>
+                <p>Hospital locations and district boundary (click any marker for name)</p>
 
-      {boundary && (
-        <GeoJSON
-          data={boundary}
-          style={{ color: '#0f172a', weight: 2, fill: false }}
-        />
-      )}
+                <MapContainer
+                  center={[8.58, 77.60]}
+                  zoom={9.5}
+                  zoomSnap={0.5}
+                  minZoom={9}
+                  maxBounds={[[8.05, 77.0], [9.05, 78.1]]}
+                  maxBoundsViscosity={1.0}
+                  scrollWheelZoom={true}
+                  className="dashboard-map"
+                >
+                  <TileLayer
+                    attribution='&copy; OpenStreetMap contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
 
-      {hospitals.map((hospital, i) => {
-        const [lng, lat] = hospital.geometry.coordinates
-        return (
-          <CircleMarker
-            key={i}
-            center={[lat, lng]}
-            radius={5}
-            pathOptions={{ color: '#dc2626', fillOpacity: 0.8 }}
-          >
-            <Popup>{hospital.properties.name || 'Unnamed hospital'}</Popup>
-          </CircleMarker>
-        )
-      })}
-    </MapContainer>
-  </div>
+                  {boundary && (
+                    <GeoJSON
+                      data={boundary}
+                      style={{ color: '#0f172a', weight: 2.5, fill: false }}
+                    />
+                  )}
 
-  <div className="panel">
-    <h3>Analysis Modules</h3>
-    <p>Project analysis progress — click to open</p>
+                  {allHospitals.map((hospital, i) => {
+                    const [lng, lat] = hospital.geometry.coordinates
+                    const hName = hospital.properties.name || 'Unnamed hospital'
+                    const isCustom = Boolean(hospital.properties.isCustom)
+                    return (
+                      <CircleMarker
+                        key={i}
+                        center={[lat, lng]}
+                        radius={isCustom ? 7 : 5}
+                        pathOptions={{ color: isCustom ? '#4f46e5' : '#dc2626', fillOpacity: 0.85 }}
+                      >
+                        <Popup>
+                          <strong>{hName}</strong>
+                          <br />
+                          Source: {isCustom ? 'Admin Added (session)' : 'OpenStreetMap'}
+                          <br />
+                          {lat.toFixed(5)}, {lng.toFixed(5)}
+                          <br />
+                          <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noreferrer">
+                            Open in Google Maps →
+                          </a>
+                        </Popup>
+                      </CircleMarker>
+                    )
+                  })}
+                </MapContainer>
+              </div>
 
-    {analysisModules.map((mod) => (
-      <button
-        type="button"
-        className="module-item module-link"
-        key={mod.label}
-        onClick={() => navigateTo(mod.target)}
-      >
-        <span>{mod.label}</span>
-        <span className="done">Completed</span>
-      </button>
-    ))}
-  </div>
-</section>
+              <div className="panel modules-panel">
+                <div className="modules-head">
+                  <div>
+                    <h3>Analysis Modules</h3>
+                    <p>Project analysis progress — click to open</p>
+                  </div>
+                  <span className="modules-count">4 / 4</span>
+                </div>
 
-<section className="panel" style={{ marginTop: '20px' }}>
-  <h3>Accessibility Class Distribution</h3>
-  <p>Share of Tirunelveli District area by composite accessibility class (QGIS equal-weight overlay)</p>
-  <BarChart items={accessSummary} />
-</section>
+                <div className="modules-progress" aria-label="4 of 4 modules completed">
+                  <div className="modules-progress-fill" style={{ width: '100%' }} />
+                </div>
+
+                <div className="modules-list">
+                  {analysisModules.map((mod) => (
+                    <button
+                      type="button"
+                      className="module-item module-link"
+                      key={mod.label}
+                      onClick={() => navigateTo(mod.target)}
+                    >
+                      <div className="module-info">
+                        <strong>{mod.label}</strong>
+                        <small>{mod.detail}</small>
+                      </div>
+                      <span className="status-badge">
+                        <span className="status-dot" />
+                        Done
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="panel dashboard-section">
+              <h3>Accessibility Class Distribution</h3>
+              <p>Share of Tirunelveli District area by composite accessibility class (QGIS equal-weight overlay)</p>
+              <BarChart items={accessSummary} />
+            </section>
+
+            <section className="panel about-panel dashboard-section">
+              <h3>About &amp; Methodology</h3>
+              <p>GIS-based hospital, road-network, and healthcare accessibility gap analysis for Tirunelveli District, Tamil Nadu (Academic Project 2026–2027).</p>
+
+              <div className="about-grid">
+                <div className="about-card">
+                  <h4>About &amp; Data Sources</h4>
+                  <p>
+                    Analyses <strong>293 villages &amp; urban towns</strong> (<strong>3,891.29 km²</strong> SOI polygons inside the <strong>3,892.47 km²</strong> OSM district boundary, 0.03% edge difference), <strong>240 hospitals</strong>, and <strong>2,450.4 km</strong> of main roads.
+                  </p>
+                  <ul className="about-list">
+                    <li><strong>Census 2011 via Survey of India / NWIC <em>(Official, post-2019)</em>:</strong> <strong>16.92 lakh</strong> (1,692,296) village &amp; town population</li>
+                    <li><strong>WorldPop 2020 <em>(Modelled estimate, NOT census)</em>:</strong> <strong>19.19 lakh</strong> raster overlay estimate used in Reports &amp; Priority Areas</li>
+                    <li><strong>Census 2011 PCA <em>(Official, pre-2019 undivided)</em>:</strong> <strong>30.77 lakh</strong> incl. Tenkasi — used only for district worker breakdown</li>
+                    <li><strong>OpenStreetMap &amp; QGIS 3.44:</strong> Hospitals, main roads &amp; accessibility rasters</li>
+                  </ul>
+                </div>
+
+                <div className="about-card">
+                  <h4>Methodology Steps</h4>
+                  <ol className="method-steps">
+                    <li><strong>Projection:</strong> Converted all layers to <code>EPSG:32643</code> (UTM Zone 43N, metres) for accurate length &amp; area.</li>
+                    <li><strong>Distance &amp; Routing:</strong> Calculated straight-line and actual road-network shortest paths (multi-source Dijkstra, 99.45% connected).</li>
+                    <li><strong>Coverage (No Double Counting):</strong> Measured 1, 3, 5 &amp; 10 km access using unique assignment &amp; dissolved buffer union.</li>
+                    <li><strong>Priority Scoring:</strong> Equal-weight (33.3% each) min-max score from log density, road-network distance &amp; distance to nearest main road.</li>
+                  </ol>
+                </div>
+              </div>
+
+              <div className="tech-row">
+                {['React + Vite', 'Leaflet', 'Flask API', 'GeoPandas', 'Rasterio', 'QGIS 3.44', 'MySQL'].map((tech) => (
+                  <span className="tech-pill" key={tech}>{tech}</span>
+                ))}
+              </div>
+
+              <p className="about-note">
+                <strong>Note:</strong> OpenStreetMap excludes some local/village streets; district PCA worker figures cover pre-2019 undivided Tirunelveli; WorldPop 2020 values are modelled estimates.
+              </p>
+            </section>
 
 
           </>
         )}
+        </div>
 
         <footer>
           Infrastructure Structure Manager | Academic Project 2026–2027

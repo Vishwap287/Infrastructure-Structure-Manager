@@ -39,7 +39,7 @@ Infrastructure-Structure-Manager/
   - `3 km`: `55.34%` by road (`73.50%` straight-line)
   - `5 km`: **`72.61%`** by road (`89.91%` straight-line) — `463,585` people `> 5 km` by road
   - `10 km`: **`92.99%`** by road (`99.49%` straight-line) — `118,693` people `> 10 km` by road
-- **Priority Tiers (Equal-weight 3-factor min-max score: log density, road distance, main-road gap):**
+- **Priority Tiers (Equal-weight 3-factor min-max score: log density, road-network distance to hospital, distance to nearest main road):**
   - High Priority: `92` units (`837,932` people, avg road dist **`8.67 km`**)
   - Medium Priority: `91` units (`337,005` people, avg road dist `5.21 km`)
   - Low Priority: `92` units (`517,359` people, avg road dist **`3.39 km`**)

@@ -15,6 +15,7 @@ Usage:
   python backend/load_mysql.py
 """
 
+import getpass
 import json
 import os
 import sys
@@ -42,9 +43,9 @@ def run_schema(cursor):
 
 
 def main():
-    password = os.environ.get("MYSQL_PASSWORD")
+    password = os.environ.get("MYSQL_PASSWORD") or getpass.getpass("MySQL root password (hidden): ")
     if not password:
-        print("Set MYSQL_PASSWORD environment variable before running.", file=sys.stderr)
+        print("MySQL password cannot be empty.", file=sys.stderr)
         sys.exit(1)
 
     conn = mysql.connector.connect(
@@ -168,8 +169,65 @@ def main():
         wk_rows,
     )
 
+    # 5. Base Paper Metrics: Taluk Disparity & Inter-Taluk CV (%)
+    paper_path = os.path.join(GIS_DIR, "paper_metrics_summary.json")
+    t_rows = []
+    cv_rows = []
+    if os.path.exists(paper_path):
+        with open(paper_path, "r", encoding="utf-8") as f:
+            pm = json.load(f)
+
+        cursor.execute("TRUNCATE TABLE taluk_disparity")
+        t_rows = [
+            (
+                str(t["taluk"]),
+                int(t["populated_units"]),
+                int(t["served_units"]),
+                int(t["underserved_units"]),
+                float(t["served_pct"]),
+                float(t["underserved_pct"]),
+                int(t["population"]),
+                int(t["hospitals"]),
+                float(t["phfr_per_10k"]),
+                int(t["persons_per_hospital"]) if t["persons_per_hospital"] is not None else None,
+                float(t["pop_weighted_road_km"]),
+            )
+            for t in pm["taluk_disparity"]
+        ]
+        cursor.executemany(
+            """INSERT INTO taluk_disparity (
+                taluk, populated_units, served_units, underserved_units,
+                served_pct, underserved_pct, population, hospitals,
+                phfr_per_10k, persons_per_hospital, pop_weighted_road_km
+            ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            t_rows,
+        )
+
+        cursor.execute("TRUNCATE TABLE spatial_disparity_cv")
+        cv_rows = [
+            (
+                str(c["indicator"]),
+                str(c["unit"]),
+                float(c["mean"]),
+                float(c["std_dev"]),
+                float(c["cv_pct"]),
+                str(c["disparity_level"]),
+            )
+            for c in pm["coefficient_of_variation"]
+        ]
+        cursor.executemany(
+            """INSERT INTO spatial_disparity_cv (
+                indicator, unit, mean_value, std_dev, cv_pct, disparity_level
+            ) VALUES (%s,%s,%s,%s,%s,%s)""",
+            cv_rows,
+        )
+
     conn.commit()
-    print(f"Loaded {len(hosp_rows)} hospitals, {len(vil_rows)} villages, {len(cov_rows)} coverage bands, {len(wk_rows)} PCA segments into `{db_name}`.")
+    print(
+        f"Loaded {len(hosp_rows)} hospitals, {len(vil_rows)} villages, "
+        f"{len(cov_rows)} coverage bands, {len(wk_rows)} PCA segments, "
+        f"{len(t_rows)} taluks, {len(cv_rows)} CV metrics into `{db_name}`."
+    )
     cursor.close()
     conn.close()
 

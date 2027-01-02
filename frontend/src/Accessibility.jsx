@@ -147,14 +147,25 @@ function AccessibilityMap({ hospitals, boundary }) {
         />
         <ImageOverlay url="/accessibility.png" bounds={overlayBounds} opacity={0.7} />
         {boundary && <GeoJSON data={boundary} style={{ color: '#0f172a', weight: 2, fill: false }} />}
-        {hospitals.map((h, i) => (
-          <CircleMarker
-            key={i}
-            center={[h.geometry.coordinates[1], h.geometry.coordinates[0]]}
-            radius={3}
-            pathOptions={{ color: '#7c2d12', fillOpacity: 0.9 }}
-          />
-        ))}
+        {hospitals.map((h, i) => {
+          const [lng, lat] = h.geometry.coordinates
+          return (
+            <CircleMarker
+              key={i}
+              center={[lat, lng]}
+              radius={4}
+              pathOptions={{ color: '#7c2d12', fillOpacity: 0.9 }}
+            >
+              <Popup>
+                <strong>{h.properties.name || 'Unnamed hospital'}</strong>
+                <br />
+                {h.properties.isCustom ? 'Admin Added (session)' : 'OpenStreetMap Hospital'}
+                <br />
+                {lat.toFixed(5)}, {lng.toFixed(5)}
+              </Popup>
+            </CircleMarker>
+          )
+        })}
         {picked && (
           <CircleMarker
             center={[picked.lat, picked.lng]}
@@ -169,6 +180,10 @@ function AccessibilityMap({ hospitals, boundary }) {
                   Score: {picked.score ?? '—'} / 5
                   <br />
                   Nearest hospital: {picked.distance_km ?? '—'} km
+                  <br />
+                  Nearest main road: {picked.road_dist_km ?? '—'} km
+                  <br />
+                  Priority: <b>{picked.priority_tier ?? '—'}</b>
                 </>
               ) : (
                 picked.message
@@ -189,6 +204,14 @@ function AccessibilityMap({ hospitals, boundary }) {
               </span>
               <span>Score: <strong>{picked.score ?? '—'} / 5.00</strong></span>
               <span>Nearest hospital: <strong>{picked.distance_km ?? '—'} km</strong></span>
+              {picked.road_dist_km != null && (
+                <span>Nearest main road: <strong>{picked.road_dist_km} km</strong></span>
+              )}
+              {picked.priority_tier && (
+                <span className="class-badge" style={{ background: picked.priority_colour, color: picked.priority_tier === 'Low priority' ? '#0f172a' : 'white' }}>
+                  {picked.priority_tier}
+                </span>
+              )}
               <span className="point-coords">({picked.lat}, {picked.lng})</span>
             </>
           ) : (
@@ -269,16 +292,33 @@ function DistanceGaps({ hospitals, boundary }) {
             center={[p.lat, p.lng]}
             radius={3}
             pathOptions={{ stroke: false, fillColor: '#f59e0b', fillOpacity: 0.6 }}
-          />
+          >
+            <Popup>
+              <strong>Distance Gap (&gt; {limit} km)</strong>
+              <br />
+              Nearest hospital: {p.nearest.toFixed(2)} km (straight line)
+              <br />
+              {p.lat.toFixed(4)}, {p.lng.toFixed(4)}
+            </Popup>
+          </CircleMarker>
         ))}
-        {hospitals.map((h, i) => (
-          <CircleMarker
-            key={i}
-            center={[h.geometry.coordinates[1], h.geometry.coordinates[0]]}
-            radius={3}
-            pathOptions={{ color: '#dc2626', fillOpacity: 0.9 }}
-          />
-        ))}
+        {hospitals.map((h, i) => {
+          const [lng, lat] = h.geometry.coordinates
+          return (
+            <CircleMarker
+              key={i}
+              center={[lat, lng]}
+              radius={3.5}
+              pathOptions={{ color: '#dc2626', fillOpacity: 0.9 }}
+            >
+              <Popup>
+                <strong>{h.properties.name || 'Unnamed hospital'}</strong>
+                <br />
+                {lat.toFixed(5)}, {lng.toFixed(5)}
+              </Popup>
+            </CircleMarker>
+          )
+        })}
       </MapContainer>
     </section>
   )

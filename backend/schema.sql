@@ -63,3 +63,26 @@ CREATE TABLE IF NOT EXISTS census_2011_workers_undivided (
   household_industry INT NOT NULL,
   other_workers INT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS taluk_disparity (
+  taluk VARCHAR(100) PRIMARY KEY,
+  populated_units INT NOT NULL,
+  served_units INT NOT NULL,
+  underserved_units INT NOT NULL,
+  served_pct DECIMAL(5, 2) NOT NULL,
+  underserved_pct DECIMAL(5, 2) NOT NULL,
+  population INT NOT NULL,
+  hospitals INT NOT NULL,
+  phfr_per_10k DECIMAL(6, 2) NOT NULL,
+  persons_per_hospital INT,
+  pop_weighted_road_km DECIMAL(6, 2) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS spatial_disparity_cv (
+  indicator VARCHAR(100) PRIMARY KEY,
+  unit VARCHAR(40),
+  mean_value DECIMAL(10, 2) NOT NULL,
+  std_dev DECIMAL(10, 2) NOT NULL,
+  cv_pct DECIMAL(6, 2) NOT NULL,
+  disparity_level VARCHAR(24) NOT NULL
+);

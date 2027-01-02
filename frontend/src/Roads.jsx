@@ -122,7 +122,18 @@ export default function Roads({ boundary }) {
           <GeoJSON
             key={visible.join(',')}
             data={filteredRoads}
-            style={(f) => ({ color: colorOf(f.properties.highway), weight: 2 })}
+            style={(f) => ({ color: colorOf(f.properties.highway), weight: 3 })}
+            onEachFeature={(feature, layer) => {
+              const p = feature.properties || {}
+              const cls = classes.find((c) => c.key === p.highway)
+              const label = cls ? cls.label : (p.highway || 'Main road')
+              const name = p.name && p.name.trim() ? p.name : 'Unnamed road'
+              layer.bindPopup(
+                `<strong>${name}</strong><br/>` +
+                `Class: <b>${label}</b><br/>` +
+                `OSM type: ${p.highway || '—'}`
+              )
+            }}
           />
         )}
       </MapContainer>

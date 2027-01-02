@@ -4,6 +4,8 @@ import BarChart from './BarChart.jsx'
 
 const MAP_MODES = [
   { key: 'priority', label: 'Priority Gap' },
+  { key: 'served', label: 'Served vs Underserved' },
+  { key: 'phfr', label: 'PHFR per 10,000' },
   { key: 'pop', label: 'Population' },
   { key: 'density', label: 'Density' },
   { key: 'road', label: 'Road Distance' },
@@ -16,6 +18,19 @@ const LEGENDS = {
     ['#f59e0b', 'Medium Priority'],
     ['#16a34a', 'Low Priority'],
     ['#94a3b8', 'Uninhabited / No Pop']
+  ],
+  served: [
+    ['#16a34a', 'Served (≥1 hospital inside)'],
+    ['#dc2626', 'Underserved (0 inside)'],
+    ['#cbd5e1', 'Uninhabited / No Pop']
+  ],
+  phfr: [
+    ['#15803d', '5.0+ per 10,000'],
+    ['#4ade80', '2.0–5.0 per 10,000'],
+    ['#facc15', '1.0–2.0 (meets 1/10k)'],
+    ['#f97316', 'Below 1.0 (has hosp)'],
+    ['#dc2626', '0.00 (none inside)'],
+    ['#e2e8f0', 'Uninhabited / No Pop']
   ],
   pop: [
     ['#312e81', '20,000+'],
@@ -47,12 +62,32 @@ const LEGENDS = {
   ]
 }
 
+function phfrOf(p) {
+  const pop = Number(p.pop) || 0
+  const hosp = Number(p.hospitals_inside) || 0
+  if (pop <= 0) return null
+  return (10000 * hosp) / pop
+}
+
 function getColor(mode, p) {
   if (mode === 'priority') {
     if (p.priority_level === 'High Priority') return '#dc2626'
     if (p.priority_level === 'Medium Priority') return '#f59e0b'
     if (p.priority_level === 'Low Priority') return '#16a34a'
     return '#94a3b8'
+  }
+  if (mode === 'served') {
+    if ((Number(p.pop) || 0) <= 0) return '#cbd5e1'
+    return (Number(p.hospitals_inside) || 0) > 0 ? '#16a34a' : '#dc2626'
+  }
+  if (mode === 'phfr') {
+    const r = phfrOf(p)
+    if (r === null) return '#e2e8f0'
+    if (r >= 5) return '#15803d'
+    if (r >= 2) return '#4ade80'
+    if (r >= 1) return '#facc15'
+    if (r > 0) return '#f97316'
+    return '#dc2626'
   }
   if (mode === 'pop') {
     const v = p.pop || 0
@@ -109,9 +144,10 @@ function exportVillagesCsv(rows) {
   URL.revokeObjectURL(url)
 }
 
-export default function VillageAnalysis({ boundary }) {
+export default function VillageAnalysis({ boundary, isAdmin = false }) {
   const [summary, setSummary] = useState(null)
   const [geo, setGeo] = useState(null)
+  const [paper, setPaper] = useState(null)
   const [error, setError] = useState('')
   const [mode, setMode] = useState('priority')
   const [talukFilter, setTalukFilter] = useState('All')
@@ -129,11 +165,13 @@ export default function VillageAnalysis({ boundary }) {
       fetch(`${apiBase}/api/villages`).then((r) => {
         if (!r.ok) throw new Error('Villages API ' + r.status)
         return r.json()
-      })
+      }),
+      fetch(`${apiBase}/api/paper-metrics`).then((r) => (r.ok ? r.json() : null))
     ])
-      .then(([s, g]) => {
+      .then(([s, g, pm]) => {
         setSummary(s)
         setGeo(g)
+        setPaper(pm)
         setError('')
       })
       .catch(() => setError('Could not load village analysis. Check that python app.py is running.'))
@@ -146,12 +184,13 @@ export default function VillageAnalysis({ boundary }) {
   )
 
   const filteredRows = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const norm = (s) => String(s || '').toLowerCase().replaceAll('th', 't')
+    const q = norm(search.trim())
     return features
       .map((f) => f.properties)
       .filter((p) => (talukFilter === 'All' || p.subdistric === talukFilter))
       .filter((p) => (priorityFilter === 'All' || p.priority_level === priorityFilter))
-      .filter((p) => !q || p.village.toLowerCase().includes(q))
+      .filter((p) => !q || norm(p.village).includes(q))
       .sort((a, b) => (Number(b[sortKey]) || 0) - (Number(a[sortKey]) || 0))
   }, [features, talukFilter, priorityFilter, search, sortKey])
 
@@ -217,7 +256,7 @@ export default function VillageAnalysis({ boundary }) {
 
       <section className="panel" style={{ margin: '24px 0' }}>
         <h3>Interactive Village Map</h3>
-        <p>Switch layers to compare priority gap, population, density, road-network distance, and straight-line distance.</p>
+        <p>Switch layers to compare priority gap, served vs underserved villages, PHFR per 10,000, population, density, road-network distance, and straight-line distance.</p>
 
         <div className="filter-pills">
           {MAP_MODES.map((m) => (
@@ -266,12 +305,25 @@ export default function VillageAnalysis({ boundary }) {
             })}
             onEachFeature={(feature, layer) => {
               const p = feature.properties
+              const r = phfrOf(p)
+              const status = (Number(p.pop) || 0) <= 0
+                ? 'Uninhabited / No Pop'
+                : (Number(p.hospitals_inside) || 0) > 0
+                  ? 'Served (≥1 hospital inside)'
+                  : 'Underserved (0 inside)'
+              const phfrText = r === null
+                ? `N/A (pop=0, ${p.hospitals_inside} hosp)`
+                : `${r.toFixed(2)} per 10,000`
               layer.bindPopup(
                 `<strong>${p.village}</strong> (${p.subdistric})<br/>` +
                 `Type: ${p.total_urban_rural} | Pop: ${Number(p.pop).toLocaleString('en-IN')}<br/>` +
                 `Density: ${p.pop_density} / km²<br/>` +
+                `Status: <b>${status}</b><br/>` +
+                `PHFR: <b>${phfrText}</b><br/>` +
                 `Straight-line: <b>${p.nearest_hosp_km} km</b> (${p.nearest_hosp_name})<br/>` +
                 `Road network: <b>${p.network_hosp_km} km</b> (${p.detour_ratio}× detour)<br/>` +
+                `Hospitals inside: <b>${p.hospitals_inside}</b> | Main road snap: <b>${p.village_to_road_km} km</b><br/>` +
+                `Poor road access: <b>${p.poor_road_access ? 'Yes' : 'No'}</b><br/>` +
                 `Priority: <b>${p.priority_level}</b> (${p.priority_score})`
               )
             }}
@@ -416,14 +468,18 @@ export default function VillageAnalysis({ boundary }) {
               Equal-weight 3-factor score (33.3% each): log density, road distance, and distance to nearest main road.
             </p>
           </div>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={filteredRows.length === 0}
-            onClick={() => exportVillagesCsv(filteredRows)}
-          >
-            Export CSV ({filteredRows.length})
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={filteredRows.length === 0}
+              onClick={() => exportVillagesCsv(filteredRows)}
+            >
+              Export CSV ({filteredRows.length})
+            </button>
+          ) : (
+            <span className="view-only-badge">Export: Admin only</span>
+          )}
         </div>
 
         <div className="village-controls">
@@ -459,6 +515,7 @@ export default function VillageAnalysis({ boundary }) {
               <tr>
                 <th>Village / Town</th>
                 <th>Taluk</th>
+                <th>Type</th>
                 <th>Pop</th>
                 <th>Density</th>
                 <th>SL (km)</th>
@@ -473,6 +530,7 @@ export default function VillageAnalysis({ boundary }) {
                 <tr key={`${p.village}-${p.subdistric}-${i}`}>
                   <td><strong>{p.village}</strong></td>
                   <td>{p.subdistric}</td>
+                  <td>{p.total_urban_rural}</td>
                   <td>{Number(p.pop).toLocaleString('en-IN')}</td>
                   <td>{p.pop_density}</td>
                   <td>{p.nearest_hosp_km}</td>
@@ -496,6 +554,112 @@ export default function VillageAnalysis({ boundary }) {
           </table>
         </div>
       </section>
+
+      {paper && (
+        <section className="panel" style={{ margin: '24px 0' }}>
+          <h3>Spatial Disparity Metrics (Base Paper: Haq et al., 2025)</h3>
+          <p>
+            Average Nearest Neighbor (ANN), Facility Ratio (PHFR per 10,000), Served vs Underserved Villages, and inter-taluk Coefficient of Variation (CV %).
+          </p>
+
+          <div className="stats" style={{ marginTop: '14px', marginBottom: '18px' }}>
+            <div className="stat-card" style={{ cursor: 'default' }}>
+              <span>ANN Pattern (NNR)</span>
+              <h2>{paper.ann.nn_ratio}</h2>
+              <small>{paper.ann.pattern} · z = {paper.ann.z_score} · p {paper.ann.p_value_display}</small>
+            </div>
+            <div className="stat-card" style={{ cursor: 'default' }}>
+              <span>District PHFR</span>
+              <h2>{paper.district_phfr.phfr_per_10k}</h2>
+              <small>per 10,000 ({paper.district_phfr.persons_per_hospital.toLocaleString('en-IN')} / hosp)</small>
+            </div>
+            <div className="stat-card" style={{ cursor: 'default' }}>
+              <span>Served Villages</span>
+              <h2>{paper.village_coverage_inside_boundary.served_pct}%</h2>
+              <small>{paper.village_coverage_inside_boundary.served_units} / {paper.village_coverage_inside_boundary.populated_units} have ≥1 hosp inside</small>
+            </div>
+            <div className="stat-card" style={{ cursor: 'default' }}>
+              <span>Underserved Villages</span>
+              <h2>{paper.village_coverage_inside_boundary.underserved_pct}%</h2>
+              <small>{paper.village_coverage_inside_boundary.underserved_units} units ({paper.village_coverage_inside_boundary.underserved_pop_pct}% pop)</small>
+            </div>
+          </div>
+
+          <p className="about-note" style={{ marginBottom: '16px' }}>
+            <strong>ANN Interpretation:</strong> Observed mean nearest-hospital distance is <strong>{paper.ann.observed_mean_m} m</strong> vs expected random <strong>{paper.ann.expected_mean_m} m</strong>.
+            Unlike Bathinda (NNR 1.15, dispersed incl. rural SCs/PHCs), Tirunelveli OSM hospitals are strongly <strong>clustered</strong> inside urban towns.
+          </p>
+
+          <h4 style={{ marginBottom: '8px', color: '#0f172a' }}>Taluk-wise Served Villages &amp; Facility Ratio (PHFR)</h4>
+          <div style={{ overflowX: 'auto', marginBottom: '18px' }}>
+            <table style={{ width: '100%', textAlign: 'left' }}>
+              <thead>
+                <tr>
+                  <th>Taluk</th>
+                  <th>Served Units</th>
+                  <th>Served %</th>
+                  <th>Hospitals (All)</th>
+                  <th>PHFR / 10k</th>
+                  <th>Persons / Hosp</th>
+                  <th>Pop-Wtd Road Dist</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paper.taluk_disparity.map((t) => (
+                  <tr key={t.taluk}>
+                    <td><strong>{t.taluk}</strong></td>
+                    <td>{t.served_units} / {t.populated_units}</td>
+                    <td>{t.served_pct}%</td>
+                    <td>{t.hospitals}</td>
+                    <td>{t.phfr_per_10k}</td>
+                    <td>{t.persons_per_hospital.toLocaleString('en-IN')}</td>
+                    <td>{t.pop_weighted_road_km} km</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h4 style={{ marginBottom: '8px', color: '#0f172a' }}>Inter-Taluk Disparity — Coefficient of Variation (CV %)</h4>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', textAlign: 'left' }}>
+              <thead>
+                <tr>
+                  <th>Indicator</th>
+                  <th>Mean</th>
+                  <th>Std Dev</th>
+                  <th>CV (%)</th>
+                  <th>Disparity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paper.coefficient_of_variation.map((c) => (
+                  <tr key={c.indicator}>
+                    <td><strong>{c.indicator}</strong></td>
+                    <td>{c.mean.toLocaleString('en-IN')} {c.unit}</td>
+                    <td>{c.std_dev.toLocaleString('en-IN')}</td>
+                    <td><strong>{c.cv_pct}%</strong></td>
+                    <td>{c.disparity_level}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <BarChart
+            title="Inter-Taluk Inequality (CV %, higher = more unequal)"
+            items={paper.coefficient_of_variation.map((c) => ({
+              label: c.indicator,
+              value: c.cv_pct,
+              display: `${c.cv_pct}% (${c.disparity_level})`,
+              color: c.cv_pct >= 60 ? '#dc2626' : c.cv_pct >= 30 ? '#f59e0b' : '#4f46e5'
+            }))}
+          />
+
+          <ul style={{ paddingLeft: '20px', fontSize: '12px', color: '#64748b', lineHeight: 1.6, marginTop: '14px' }}>
+            {paper.limitations.map((item, i) => <li key={i}>{item}</li>)}
+          </ul>
+        </section>
+      )}
 
       <section className="panel" style={{ margin: '24px 0' }}>
         <h3>Data Quality Notes & Limitations</h3>
